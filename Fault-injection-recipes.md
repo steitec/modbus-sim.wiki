@@ -2,7 +2,7 @@ Real devices and networks fail in a handful of typical ways. Each recipe below
 shows the failure, the modbus-sim fault that reproduces it, and a pytest test
 for the code that has to cope. They use [pymodbus](https://pypi.org/project/pymodbus/)
 as the master (tested with 3.16) and the devices of the [[Browser demo]]; all
-of them run as they are against modbus-sim 0.2.0.
+of them run as they are against modbus-sim 0.2.1.
 
 ```python
 import time

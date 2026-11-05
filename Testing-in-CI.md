@@ -105,6 +105,48 @@ background process and wait until it answers:
 the tests, switch faults with `modbus-sim inject <device> <fault>` (the control
 port listens on 127.0.0.1:5021).
 
+## Docker image
+
+No Python on the runner? The image `ghcr.io/steitec/modbus-sim` runs the three
+profiles after real devices on one Modbus TCP port (`meter` on unit 1,
+`controller` on unit 2, `inverter` on unit 3). Pin a version so that a release
+cannot change your tests:
+
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      modbus:
+        image: ghcr.io/steitec/modbus-sim:0.2.1
+        ports:
+          - 5020:5020
+          - 127.0.0.1:5021:5021
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./run-integration-tests.sh          # your tests, against 127.0.0.1:5020
+```
+
+A service container starts before `actions/checkout`, so it cannot mount a bench
+file from your repository. For your own bench, start the image in a step:
+
+```yaml
+      - uses: actions/checkout@v4
+      - name: Start simulated devices
+        run: |
+          docker run -d --name sim -p 5020:5020 -p 127.0.0.1:5021:5021 \
+            -v "$PWD/tests/bench.yaml":/bench/bench.yaml ghcr.io/steitec/modbus-sim:0.2.1
+          for i in $(seq 50); do docker exec sim modbus-sim list >/dev/null 2>&1 && break; sleep 0.2; done
+      - run: ./run-integration-tests.sh
+      - run: docker exec sim modbus-sim inject meter silent     # or JSON lines to port 5021
+      - if: always()
+        run: docker logs sim
+```
+
+The control channel has no authentication and listens on all interfaces inside
+the container; other containers on the same Docker network can reach it. Add
+`--no-control` where that matters.
+
 ## Serial / RTU in CI
 
 On Linux runners, `--pty` gives a virtual serial port without hardware or

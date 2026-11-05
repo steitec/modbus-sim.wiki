@@ -5,7 +5,7 @@ modbus-sim needs Python 3.10 or newer; its only dependency is PyYAML.
 ```bash
 pip install modbus-sim
 pip install 'modbus-sim[serial]'     # also for real serial ports (pyserial)
-modbus-sim --version                 # modbus-sim 0.2.0
+modbus-sim --version                 # modbus-sim 0.2.1
 ```
 
 ## One device
