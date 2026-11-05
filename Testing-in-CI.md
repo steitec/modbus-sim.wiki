@@ -138,7 +138,7 @@ file from your repository. For your own bench, start the image in a step:
             -v "$PWD/tests/bench.yaml":/bench/bench.yaml ghcr.io/steitec/modbus-sim:0.2.1
           for i in $(seq 50); do docker exec sim modbus-sim list >/dev/null 2>&1 && break; sleep 0.2; done
       - run: ./run-integration-tests.sh
-      - run: docker exec sim modbus-sim inject meter silent     # or JSON lines to port 5021
+      - run: docker exec sim modbus-sim inject meter no_response     # or JSON lines to port 5021
       - if: always()
         run: docker logs sim
 ```
