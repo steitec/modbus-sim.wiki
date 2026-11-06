@@ -118,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       modbus:
-        image: ghcr.io/steitec/modbus-sim:0.2.1
+        image: ghcr.io/steitec/modbus-sim:0.2.2
         ports:
           - 5020:5020
           - 127.0.0.1:5021:5021
@@ -126,6 +126,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: ./run-integration-tests.sh          # your tests, against 127.0.0.1:5020
 ```
+
+The image has a health check, so the first step only starts once port 5020
+answers. In a job that runs in a container, the service is reachable as
+`modbus` (`--host modbus`, `--control-host modbus`). Both ways run after every
+release in [`service-container.yml`](https://github.com/steitec/modbus-sim/blob/main/.github/workflows/service-container.yml).
 
 A service container starts before `actions/checkout`, so it cannot mount a bench
 file from your repository. For your own bench, start the image in a step:
@@ -135,7 +140,7 @@ file from your repository. For your own bench, start the image in a step:
       - name: Start simulated devices
         run: |
           docker run -d --name sim -p 5020:5020 -p 127.0.0.1:5021:5021 \
-            -v "$PWD/tests/bench.yaml":/bench/bench.yaml ghcr.io/steitec/modbus-sim:0.2.1
+            -v "$PWD/tests/bench.yaml":/bench/bench.yaml ghcr.io/steitec/modbus-sim:0.2.2
           for i in $(seq 50); do docker exec sim modbus-sim list >/dev/null 2>&1 && break; sleep 0.2; done
       - run: ./run-integration-tests.sh
       - run: docker exec sim modbus-sim inject meter no_response     # or JSON lines to port 5021
